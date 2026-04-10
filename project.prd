@@ -1,0 +1,57 @@
+
+## Objetivo
+Tenho necessidade de criar uma automação que vai criar nodes e relacionamentos em um neo4j a partir de informações coletadas de prometheus. Essa solução precisa ser dinamica (configuravel e escalavel)
+
+## Tecnologia
+Python
+
+## Detalhamento
+Quero um script que vai rodar em container (mas quero poder testar local) e que seja configuravel por yaml. Vai funcionar da seguinte maneira, o script vai fazer queries em certos intervalos para um prometheus, a partir dos dados, esse script deve se comunicar com o neo4j para criar nodes e relacionamentos. 
+
+
+Vai funcionar dessa maneira, 
+
+Primeiramente o usuário vai definir o endpoint do prometheus e a query que ele vai realizar nesse prometheus 
+
+O usuário vai fornecer uma lista de nodes a serem criados a partir dessa query, a logica vai ser aplicada a cada retorno da query.
+
+Para cada node, o usuário vai especificar
+    O tipo de node, esse valor o usuario vai colocar manualmente.
+    Um campo chamado "template_hashes" no node, onde o usuário vai informar um array de strings manualmente.
+    Uma condição para aquele node ser criado, essa condição vai ser comparar se o valor de uma label é algo que o usuário especificar. 
+    Campos customizaveis, com valores fixos que usuário vai informar.
+    Campos com valores que vão vir das labels da query no prometheus, onde o usuário vai informar o nome do campo do node e qual vai ser a label de origem.
+    É obrigatorio um campo, seja manual ou automatico (a partir de label) com a label "name"
+Para cada node, também deve ser criado automaticamente os campos:
+- `node_uid`: UUID estavel em formato string , esse uuid deve ser gerado pelo script
+- label base `Entity` : Todo node vai ter essa label base
+- campo `origin = "auto"`
+- `created_at` em ISO 8601 - Criado pelo script
+- `updated_at` em ISO 8601 - Criado pelo script
+
+Para cada query definida, o usuário também vai poder criar relacionamentos, informando esses dados
+   O tipo do relacionamento, esse valor o usuario vai colocar manualmente.
+   Um campo chamado "template_hashes" no relacionamento, onde o usuário vai informar um array de strings manualmente.
+   Uma parte informando um node de origem com as informações:
+      TIPO (colocada manualmente)
+      Atributos: Conjunto de chaves valores que deve dar match com o node de origem, os valores podem vir de labels do resultado da query 
+   Outra parte informando o node destino, seguindo as mesmas regras do node de origem
+Para cada relacionamento, também deve ser criado automaticamente os campos:
+- `rel_uid`: UUID estavel em formato string , esse uuid deve ser gerado pelo script
+- campo `origin = "auto"`
+- `created_at` em ISO 8601 - Criado pelo script
+- `updated_at` em ISO 8601 - Criado pelo script
+
+
+Regras para consistencias:
+   Antes de criar um node, deve ser verificado a existencia de um node de mesmo tipo e nome no neo4j, se ja existe, nao criar. 
+   A criacao do relacionamento nao deve criar novos nodes, apenas o relacionamento entre nodes ja existentes. Deve exister tambem verificar de relacionamento equivalente, se ja existe, nao criar.
+
+## Entregavel
+   Código funcional
+   Estrutura de projeto
+   Inclua arquivo de instruções pra build, deploy, testes locais, etc..
+   Instruções e artefatos para build e deploy da solução em container docker (alem de execução local)
+   read.me explicando projeto e sua estrutura. 
+
+Este não é um prd restrito, é mais um esboço da ideia do que isso, portanto sugestões pra uma solução mais robusta, mas que siga a mesma ideia é bem vinda. 

@@ -1,0 +1,2 @@
+[console_scripts]
+neo-collectors = neo_collectors.cli:main

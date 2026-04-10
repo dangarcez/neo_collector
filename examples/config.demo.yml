@@ -1,0 +1,52 @@
+prometheus:
+  base_url: http://prometheus:9090
+  timeout_seconds: 10
+  verify_tls: true
+
+neo4j:
+  uri: bolt://neo4j:7687
+  database: neo4j
+  username: neo4j
+  password: ${NEO4J_PASSWORD:demo12345}
+  timeout_seconds: 10
+  verify_connectivity: true
+
+runtime:
+  default_interval_seconds: 46
+  sleep_seconds: 1
+  dry_run: false
+
+jobs:
+  - name: prometheus_up_demo
+    query: up
+    nodes:
+      - type: PrometheusJob
+        template_hashes:
+          - prometheus-job-v1
+        label_properties:
+          name: job
+          job: job
+
+      - type: PrometheusTarget
+        template_hashes:
+          - prometheus-target-v1
+        static_properties:
+          kind: scrape_target
+        label_properties:
+          name: instance
+          job: job
+          instance: instance
+          status: __value__
+
+    relationships:
+      - type: SCRAPES
+        template_hashes:
+          - job-scrapes-target-v1
+        source:
+          type: PrometheusJob
+          match_label_attributes:
+            name: job
+        target:
+          type: PrometheusTarget
+          match_label_attributes:
+            name: instance

@@ -1,0 +1,13 @@
+services:
+
+  neo-collector:
+    container_name: neo-collector
+    image: localhost/neo_collector
+    environment:
+      NEO4J_PASSWORD: senha123
+    volumes:
+      - ./examples/config.test.yml:/app/config.yml:ro
+    command:
+      - "--config"
+      - "/app/config.yml"
+      - "--once"

@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "neo-collectors"
+version = "0.1.0"
+description = "Prometheus-to-Neo4j collector driven by YAML configuration."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+  "neo4j>=6,<7",
+  "PyYAML>=6,<7",
+  "requests>=2.31,<3",
+]
+
+[project.scripts]
+neo-collectors = "neo_collectors.cli:main"
+
+[tool.setuptools]
+packages = ["neo_collectors"]

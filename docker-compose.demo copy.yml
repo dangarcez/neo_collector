@@ -1,0 +1,30 @@
+services:
+  neo4j:
+    image: neo4j:5
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:-demo12345}
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+
+  prometheus:
+    image: prom/prometheus:latest
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./examples/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+
+  collector:
+    build: .
+    depends_on:
+      - neo4j
+      - prometheus
+    environment:
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD:-demo12345}
+    volumes:
+      - ./examples/config.demo.yml:/app/config.yml:ro
+    command:
+      - "--config"
+      - "/app/config.yml"
